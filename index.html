@@ -219,6 +219,7 @@
     <div class="trip-foot">
       <span class="sum">共 <b id="trip-count">0</b> 单 · 预计 <b id="trip-money">¥0</b></span>
       <span class="btns">
+        <button class="btn btn-line" type="button" id="btn-copy-trip">复制本趟</button>
         <button class="btn btn-line" type="button" id="btn-clear-trip">清空</button>
         <button class="btn btn-primary" type="button" id="btn-finish">完成本趟</button>
       </span>
@@ -574,17 +575,19 @@
     if(t.rooms && t.rooms.length) return t.rooms;
     return [];
   }
-  function tripCopyText(t){
-    var rooms = tripRooms(t);
-    var lines = [t.building + ' · ' + batchName(t.batch)];
-    if(!rooms.length){
-      lines.push('（这趟没有宿舍号记录）');
+  function roomsText(bldg, batchId, rooms){
+    var lines = [(bldg || '本趟') + ' · ' + batchName(batchId)];
+    if(!rooms || !rooms.length){
+      lines.push('（还没有宿舍号）');
     }else{
       groupRooms(rooms).forEach(function(g){
         lines.push((g.floor === -1 ? '其他' : g.floor + '楼') + '：' + g.rooms.join('、'));
       });
     }
     return lines.join('\n');
+  }
+  function tripCopyText(t){
+    return roomsText(t.building, t.batch, tripRooms(t));
   }
   function renderCopies(){
     var card = document.getElementById('copy-card');
@@ -706,6 +709,14 @@
     data.current.orders = [];
     save(); renderAll();
     toast('本趟已清空');
+  });
+
+  // 配送前先复制本趟宿舍号（发群用）
+  document.getElementById('btn-copy-trip').addEventListener('click', function(){
+    var rooms = data.current.orders.map(function(o){ return o.room; });
+    if(!rooms.length){ toast('本趟还没有宿舍号'); return; }
+    var bldg = document.getElementById('bldg').value.trim() || '本趟';
+    copyText(roomsText(bldg, data.current.batch, rooms));
   });
 
   /* ---------- 交互：删除历史 ---------- */

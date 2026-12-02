@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>外卖配送台账</title>
+<meta name="theme-color" content="#ff5c2b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="配送台账">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+<link rel="apple-touch-icon" href="./assets/icon-180.png">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+  :root{
+    --bg:#f6f5f2;--card:#fff;--ink:#1b1a18;--muted:#8b857c;--line:#e9e4dc;
+    --accent:#ff5c2b;--accent-deep:#e13c21;--soft:#fff1ea;--green:#0f8a5f;
+    --tag:#f4efe8;--shadow:0 2px 10px rgba(90,70,50,.05);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55;
+    font-family:'Noto Sans SC',-apple-system,'Microsoft YaHei','PingFang SC',sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  header{position:sticky;top:0;z-index:20;background:rgba(246,245,242,.9);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);}
+  .wrap{max-width:620px;margin:0 auto;padding:0 13px;}
+  .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;}
+  .hd .left{display:flex;align-items:center;gap:9px;min-width:0;}
+  .logo{width:33px;height:33px;flex:0 0 33px;border-radius:10px;
+    background:linear-gradient(140deg,#ff9350,#ef3a22);display:flex;align-items:center;
+    justify-content:center;font-size:16px;box-shadow:0 4px 12px rgba(239,58,34,.25);}
+  h1{font-size:15.5px;margin:0;font-weight:900;letter-spacing:.4px;}
+  .sub{display:block;font-size:10.5px;color:var(--muted);margin-top:-2px;}
+  .badge{padding:4px 11px;border-radius:10px;background:var(--soft);border:1px solid #ffd8c8;text-align:center;}
+  .badge .lbl{font-size:10px;color:#a8755c;display:block;line-height:1.2;}
+  .badge .val{font-size:16px;font-weight:900;color:var(--accent-deep);line-height:1.3;}
+  main{padding:12px 0 30px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:15px;
+    box-shadow:var(--shadow);padding:13px;margin-bottom:11px;}
+  .card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;}
+  .card-hd .t{font-size:13px;font-weight:900;letter-spacing:.3px;}
+  .card-hd .h{font-size:11px;color:var(--muted);}
+  .batches{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:9px;}
+  .chip{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;
+    border-radius:9px;border:1px solid #e5ded5;background:#fcfaf7;font-family:inherit;cursor:pointer;transition:.15s;}
+  .chip .n{font-size:12px;font-weight:700;color:#4f4a43;}
+  .chip .p{font-size:9.5px;color:#a8a096;}
+  .chip.on{background:linear-gradient(140deg,#fff0e7,#ffe3d5);border-color:#ffb596;
+    box-shadow:inset 0 0 0 2px rgba(255,92,43,.1);}
+  .chip.on .n{color:var(--accent-deep);}
+  .chip.on .p{color:#c15a3a;}
+  input{font-family:inherit;font-size:13.5px;color:var(--ink);padding:8px 10px;border-radius:9px;
+    border:1px solid #e3dcd2;background:#fcfbf9;outline:none;transition:.15s;width:100%;}
+  input::placeholder{color:#b9b2a7;font-size:12.5px;}
+  input:focus{border-color:#ffb296;box-shadow:0 0 0 3px rgba(255,92,43,.1);background:#fff;}
+  .bldg-line{display:flex;gap:7px;align-items:center;margin-bottom:7px;}
+  .bldg-line .lab{font-size:11px;color:var(--muted);flex:0 0 auto;}
+  .add-line{display:flex;gap:6px;align-items:center;}
+  .add-line .room-in{flex:0 0 94px;}
+  .add-line .note-in{flex:1 1 auto;min-width:0;}
+  .add-line button{flex:0 0 auto;padding:8px 14px;border-radius:9px;border:none;cursor:pointer;
+    background:linear-gradient(140deg,#ff7a45,#f1391f);color:#fff;font-size:13px;font-weight:700;
+    font-family:inherit;box-shadow:0 3px 10px rgba(241,57,31,.24);white-space:nowrap;}
+  .add-line button:active{transform:translateY(1px);}
+  .trip-list{margin-top:9px;border-top:1px dashed var(--line);padding-top:7px;}
+  .empty-mini{padding:14px 2px;font-size:12px;color:#a8a096;text-align:center;}
+  .floor-sep{display:flex;align-items:center;gap:7px;padding:3px 2px 6px;font-size:10.5px;
+    color:#a89e92;letter-spacing:1px;}
+  .floor-sep .fl{font-weight:900;color:#7f776c;letter-spacing:.5px;}
+  .floor-sep .ln{flex:1;height:1px;background:linear-gradient(90deg,#eee8df,transparent);}
+  .floor-sep .fc{font-size:10px;color:#b6ada1;letter-spacing:0;}
+  .room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:7px;margin-bottom:11px;}
+  .room-chip{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:1px;min-height:44px;padding:6px 9px;border-radius:11px;border:1px solid #ffdccb;
+    background:var(--soft);cursor:pointer;transition:.15s;user-select:none;}
+  .room-chip:hover{border-color:#ffbda0;}
+  .room-chip .num{font-size:15px;font-weight:900;color:var(--accent-deep);line-height:1.25;
+    font-variant-numeric:tabular-nums;letter-spacing:.3px;max-width:100%;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;}
+  .room-chip .sub{font-size:9.5px;color:#a8887a;line-height:1.3;max-width:100%;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;}
+  .room-chip .rm{position:absolute;top:0;right:0;width:16px;height:16px;border:none;background:none;
+    color:#d9c8bd;font-size:10px;line-height:1;cursor:pointer;border-radius:0 10px 0 6px;padding:0;}
+  .room-chip .rm:hover{background:#ffe3d8;color:#c0392b;}
+  .room-chip.is-done{background:#f5f8f6;border-color:#d8e6de;}
+  .room-chip.is-done .num{color:#9cb3a7;text-decoration:line-through;text-decoration-color:#c6d5cc;}
+  .room-chip.is-done .sub{color:#b7c3bc;}
+  .room-chip.is-done::before{content:"✓";position:absolute;top:2px;left:4px;font-size:9px;color:var(--green);line-height:1;}
+  .trip-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin-top:9px;padding-top:9px;border-top:1px solid var(--line);flex-wrap:wrap;}
+  .trip-foot .sum{font-size:12px;color:#6d655b;}
+  .trip-foot .sum b{font-size:15px;color:var(--accent-deep);font-weight:900;}
+  .trip-foot .btns{display:flex;gap:6px;}
+  .btn{font-family:inherit;cursor:pointer;border-radius:9px;font-size:12.5px;font-weight:700;
+    padding:8px 14px;border:1px solid transparent;transition:.15s;}
+  .btn-primary{background:linear-gradient(140deg,#ff7a45,#f1391f);color:#fff;
+    box-shadow:0 3px 10px rgba(241,57,31,.22);}
+  .btn-line{background:#fff;border-color:#e3dcd2;color:#5b554d;font-weight:500;}
+  .btn-line:hover{border-color:#ffc1a6;color:var(--accent-deep);}
+  .btn:active{transform:translateY(1px);}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:9px;}
+  .stat{background:#fcfaf7;border:1px solid #ece6dd;border-radius:11px;padding:7px 8px;}
+  .stat .k{font-size:10px;color:var(--muted);display:block;}
+  .stat .v{font-size:16px;font-weight:900;line-height:1.35;letter-spacing:-.3px;}
+  .stat .v.hot{color:var(--accent-deep);}
+  .batch-sum{display:flex;flex-wrap:wrap;gap:5px 10px;font-size:11.5px;color:#6d655b;margin:2px 0 8px;}
+  .batch-sum .bs{display:flex;align-items:center;gap:3px;background:var(--tag);border-radius:7px;padding:2px 7px;}
+  .batch-sum .bs b{color:#403a34;}
+  .mini-actions{display:flex;gap:6px;flex-wrap:wrap;}
+  .subsidy-box{display:none;margin-top:9px;padding:9px;background:#fcfaf7;
+    border:1px dashed #e3dcd2;border-radius:11px;}
+  .subsidy-box.on{display:block;}
+  .sb-row{display:flex;gap:6px;}
+  .sb-row input{font-size:12.5px;padding:7px 9px;}
+  .sb-row #sb-amount{flex:0 0 104px;}
+  .sb-row #sb-note{flex:1 1 auto;min-width:0;}
+  .sb-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:7px;}
+  .tag.subsidy{background:#e9f4ee;color:#17835d;}
+  .trip-item.is-subsidy{background:#fbfdfb;border-color:#dfeae4;}
+  .trip-item.is-subsidy .amt{color:var(--green);}
+  .copy-row{display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:1px solid #f6f2ec;}
+  .copy-row:last-child{border-bottom:none;}
+  .copy-row .info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;}
+  .copy-row .ct{font-size:12.5px;font-weight:700;color:#4f4a43;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;}
+  .copy-row .cd{font-size:10.5px;color:#a8a096;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cbtn{flex:0 0 auto;padding:5px 11px;font-size:11.5px;border-radius:8px;}
+  .install-box{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;
+    background:#fff;border:1px dashed #e5dcd1;border-radius:13px;padding:10px 12px;margin-bottom:10px;}
+  .install-box .itip{font-size:11px;color:var(--muted);}
+  .install-box .btn{padding:7px 13px;font-size:12px;}
+  .date-grp{margin-bottom:10px;}
+  .date-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 6px;}
+  .date-hd .d{font-size:12px;font-weight:700;color:#5b554d;}
+  .date-hd .d span{font-weight:400;font-size:10.5px;color:#a8a096;margin-left:4px;}
+  .date-hd .sum{font-size:11.5px;color:var(--accent-deep);font-weight:700;}
+  .trip-item{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+    border-radius:10px;padding:7px 9px;margin-bottom:5px;box-shadow:var(--shadow);}
+  .tag{flex:0 0 auto;font-size:10.5px;padding:1px 6px;border-radius:6px;background:#f1ece5;
+    color:#7b7368;white-space:nowrap;}
+  .tag.morning{background:#fff4e3;color:#a9762a;}
+  .tag.noon{background:#fff0e2;color:#b4632a;}
+  .tag.afternoon{background:#fdf0e9;color:#a8593c;}
+  .tag.evening{background:#efeaf6;color:#6d5c93;}
+  .tag.night{background:#eaf0f6;color:#4c6b8a;}
+  .trip-item .b{font-size:12.5px;font-weight:700;flex:0 1 auto;max-width:88px;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;}
+  .trip-item .calc{flex:1 1 auto;font-size:11px;color:#8b8378;font-variant-numeric:tabular-nums;min-width:0;}
+  .trip-item .amt{flex:0 0 auto;font-size:13px;font-weight:900;color:var(--accent-deep);font-variant-numeric:tabular-nums;}
+  .trip-item .x{flex:0 0 auto;border:none;background:none;color:#c2bab0;cursor:pointer;font-size:13px;
+    width:20px;height:20px;border-radius:5px;line-height:1;}
+  .trip-item .x:hover{background:#fff0ee;color:#c0392b;}
+  .empty{padding:26px 10px;text-align:center;color:var(--muted);font-size:12px;}
+  .empty .ico{font-size:26px;display:block;margin-bottom:5px;opacity:.6;}
+  details.settings{background:#fff;border:1px solid var(--line);border-radius:13px;
+    box-shadow:var(--shadow);margin-bottom:11px;}
+  details.settings summary{list-style:none;cursor:pointer;padding:10px 13px;font-size:12.5px;
+    font-weight:700;color:#5b554d;display:flex;justify-content:space-between;align-items:center;}
+  details.settings summary::-webkit-details-marker{display:none;}
+  details.settings summary .arrow{color:#b3aba0;font-size:11px;font-weight:400;}
+  .set-body{padding:0 13px 12px;display:grid;grid-template-columns:repeat(2,1fr);gap:7px 9px;}
+  .set-body .f{display:flex;flex-direction:column;gap:3px;}
+  .set-body .f span{font-size:10.5px;color:var(--muted);}
+  .set-body .f input{padding:7px 9px;font-size:12.5px;}
+  .set-tip{grid-column:span 2;font-size:10.5px;color:#a8a096;line-height:1.6;}
+  .save-wrap{grid-column:span 2;display:flex;justify-content:flex-end;}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,12px);background:#26201b;
+    color:#fff;font-size:12.5px;padding:8px 16px;border-radius:10px;opacity:0;pointer-events:none;
+    transition:.2s;z-index:60;max-width:85vw;}
+  .toast.on{opacity:1;transform:translate(-50%,0);}
+  footer{text-align:center;font-size:10.5px;color:#b3ab9f;padding:4px 0 12px;line-height:1.8;}
+  @media (max-width:380px){
+    .batches{gap:4px;}
+    .chip .n{font-size:11px;}
+    .add-line .room-in{flex-basis:84px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hd">
+    <div class="left">
+      <div class="logo">🛵</div>
+      <div>
+        <h1>外卖配送台账</h1>
+        <span class="sub">一趟一记，收入自动算</span>
+      </div>
+    </div>
+    <div class="badge">
+      <span class="lbl">今日收入</span>
+      <span class="val" id="hd-today">¥0</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===== 本趟配送 ===== -->
+  <section class="card">
+    <div class="card-hd">
+      <span class="t">本趟配送</span>
+      <span class="h" id="trip-hint">选批次 · 填楼栋 · 录宿舍号</span>
+    </div>
+    <div class="batches" id="batches"></div>
+    <div class="bldg-line">
+      <span class="lab">楼栋</span>
+      <input type="text" id="bldg" placeholder="如 3栋 / A栋" maxlength="16" list="bldg-list" autocomplete="off">
+      <datalist id="bldg-list"></datalist>
+    </div>
+    <div class="add-line">
+      <input type="text" class="room-in" id="room" placeholder="宿舍号" maxlength="12" autocomplete="off">
+      <input type="text" class="note-in" id="note" placeholder="餐品/备注（可不填）" maxlength="30" autocomplete="off">
+      <button type="button" id="btn-add">添加</button>
+    </div>
+    <div class="trip-list" id="trip-list"></div>
+    <div class="trip-foot">
+      <span class="sum">共 <b id="trip-count">0</b> 单 · 预计 <b id="trip-money">¥0</b></span>
+      <span class="btns">
+        <button class="btn btn-line" type="button" id="btn-clear-trip">清空</button>
+        <button class="btn btn-primary" type="button" id="btn-finish">完成本趟</button>
+      </span>
+    </div>
+  </section>
+
+  <!-- ===== 收入统计 ===== -->
+  <section class="card">
+    <div class="card-hd">
+      <span class="t">收入统计</span>
+      <span class="h">按完成时间计入</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="k">今日收入</span><span class="v hot" id="st-today">¥0</span></div>
+      <div class="stat"><span class="k">今日单量</span><span class="v" id="st-orders">0</span></div>
+      <div class="stat"><span class="k">今日趟数</span><span class="v" id="st-trips">0</span></div>
+      <div class="stat"><span class="k">累计收入</span><span class="v" id="st-all">¥0</span></div>
+    </div>
+    <div class="batch-sum" id="batch-sum"></div>
+    <div class="mini-actions">
+      <button class="btn btn-primary" type="button" id="btn-subsidy">＋ 餐补</button>
+      <button class="btn btn-line" type="button" id="btn-copy">复制今日小结</button>
+      <button class="btn btn-line" type="button" id="btn-export">导出 CSV</button>
+    </div>
+    <div class="subsidy-box" id="subsidy-box">
+      <div class="sb-row">
+        <input type="number" id="sb-amount" placeholder="餐补金额" min="0" step="0.1" inputmode="decimal">
+        <input type="text" id="sb-note" placeholder="说明（可不填）" maxlength="20">
+      </div>
+      <div class="sb-actions">
+        <button class="btn btn-line" type="button" id="btn-sb-cancel">取消</button>
+        <button class="btn btn-primary" type="button" id="btn-sb-save">加入收入</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 价格设置 ===== -->
+  <details class="settings">
+    <summary><span>单价设置（元/单）</span><span class="arrow">展开修改 ▾</span></summary>
+    <div class="set-body">
+      <label class="f"><span>早上</span><input type="number" step="0.1" min="0" id="p-morning"></label>
+      <label class="f"><span>中午</span><input type="number" step="0.1" min="0" id="p-noon"></label>
+      <label class="f"><span>下午</span><input type="number" step="0.1" min="0" id="p-afternoon"></label>
+      <label class="f"><span>晚上</span><input type="number" step="0.1" min="0" id="p-evening"></label>
+      <label class="f"><span>宵夜</span><input type="number" step="0.1" min="0" id="p-night"></label>
+      <span class="set-tip">默认：早上 / 宵夜 1.3 元，中午 / 下午 / 晚上 0.8 元。改完只影响之后完成的趟。</span>
+      <div class="save-wrap"><button class="btn btn-primary" type="button" id="btn-save-price">保存单价</button></div>
+    </div>
+  </details>
+
+  <!-- ===== 配送记录 ===== -->
+  <div id="history"></div>
+
+  <!-- ===== 每趟宿舍号复制 ===== -->
+  <section class="card copy-card" id="copy-card" style="display:none">
+    <div class="card-hd">
+      <span class="t">每趟宿舍号</span>
+      <button class="btn btn-line cbtn" type="button" id="btn-copy-all">复制全部</button>
+    </div>
+    <div id="trip-copy-list"></div>
+  </section>
+
+  <div class="install-box" id="install-box">
+    <span class="itip">安卓：浏览器菜单「添加到主屏幕」｜iPhone：Safari 分享 → 添加</span>
+    <button class="btn btn-primary" type="button" id="btn-install">添加桌面</button>
+  </div>
+
+  <footer>记录只存在这台设备的浏览器里 · 建议每天导出 CSV 或复制小结存档</footer>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var KEY = 'riderLedger.v1';
+
+  var BATCHES = [
+    {id:'morning',   name:'早上',  def:1.3, from:5,  to:10.49},
+    {id:'noon',      name:'中午',  def:0.8, from:10.5, to:13.99},
+    {id:'afternoon', name:'下午',  def:0.8, from:14, to:17.49},
+    {id:'evening',   name:'晚上',  def:0.8, from:17.5, to:21.99},
+    {id:'night',     name:'宵夜',  def:1.3, from:22, to:28.99}
+  ];
+
+  // 单价规则版本：规则变更时 +1，旧数据不沿用旧单价
+  var PRICE_VERSION = 2;
+
+  var data = {
+    version: PRICE_VERSION,
+    trips: [],          // 已完成的每一趟
+    current: {batch:null, building:'', orders:[]},
+    prices: {morning:1.3, noon:0.8, afternoon:0.8, evening:0.8, night:1.3}
+  };
+
+  /* ---------- 存取 ---------- */
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return;
+      var o = JSON.parse(raw);
+      if(!o) return;
+      if(Array.isArray(o.trips)) data.trips = o.trips;
+      // 只沿用同一版单价规则下的自定义单价；规则改版后回到新默认
+      if(o.version === PRICE_VERSION && o.prices){
+        Object.keys(data.prices).forEach(function(k){
+          if(typeof o.prices[k] === 'number') data.prices[k] = o.prices[k];
+        });
+      }
+      if(o.current && Array.isArray(o.current.orders)){
+        data.current.batch = o.current.batch || null;
+        data.current.building = o.current.building || '';
+        data.current.orders = o.current.orders;
+      }
+    }catch(e){ console.warn('读取失败', e); }
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(data)); }
+    catch(e){ toast('本地保存失败'); }
+  }
+
+  /* ---------- 工具 ---------- */
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  var toastTimer = null;
+  function toast(msg){
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('on'); }, 1900);
+  }
+  function pad(n){ return n < 10 ? '0' + n : String(n); }
+  function dayKey(ts){
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function todayKey(){ return dayKey(Date.now()); }
+  function money(v){
+    var s = Number(v).toFixed(2);
+    s = s.replace(/(\.\d)0$/, '$1');
+    return '¥' + s;
+  }
+  function tokens(s){ return String(s).match(/\d+|\D+/g) || ['']; }
+  function natCmp(a, b){
+    var A = tokens(a), B = tokens(b), len = Math.max(A.length, B.length);
+    for(var i = 0; i < len; i++){
+      var x = A[i] || '', y = B[i] || '';
+      if(!x) return -1;
+      if(!y) return 1;
+      var xn = /^\d+$/.test(x), yn = /^\d+$/.test(y);
+      if(xn && yn){
+        var d = parseInt(x, 10) - parseInt(y, 10);
+        if(d !== 0) return d;
+      }else if(xn){ return -1; }
+      else if(yn){ return 1; }
+      else{
+        var c = x.localeCompare(y, 'zh-Hans-CN');
+        if(c !== 0) return c;
+      }
+    }
+    return 0;
+  }
+  function floorOf(room){
+    var m = String(room).match(/(\d+)\s*$/);
+    if(!m) return null;
+    if(m[1].length < 3 || m[1].length > 4) return null;
+    return Math.floor(parseInt(m[1], 10) / 100);
+  }
+  function batchOf(id){
+    for(var i = 0; i < BATCHES.length; i++){ if(BATCHES[i].id === id) return BATCHES[i]; }
+    return null;
+  }
+  function batchName(id){ var b = batchOf(id); return b ? b.name : '—'; }
+  function priceOf(id){ return Number(data.prices[id] || 0); }
+  // 按当前时间判断批次（宵夜跨零点）
+  function guessBatch(){
+    var d = new Date();
+    var h = d.getHours() + d.getMinutes() / 60;
+    if(h < 5) return 'night';
+    if(h < 10.5) return 'morning';
+    if(h < 14) return 'noon';
+    if(h < 17.5) return 'afternoon';
+    if(h < 22) return 'evening';
+    return 'night';
+  }
+
+  /* ---------- 渲染：批次 ---------- */
+  function renderBatches(){
+    var host = document.getElementById('batches');
+    host.innerHTML = BATCHES.map(function(b){
+      var on = data.current.batch === b.id ? ' on' : '';
+      return '<button type="button" class="chip' + on + '" data-batch="' + b.id + '">'
+        + '<span class="n">' + b.name + '</span>'
+        + '<span class="p">' + Number(data.prices[b.id]).toFixed(1) + '元</span>'
+        + '</button>';
+    }).join('');
+  }
+
+  /* ---------- 渲染：本趟清单 ---------- */
+  function renderTrip(){
+    var listEl = document.getElementById('trip-list');
+    var orders = data.current.orders.slice().sort(function(a, b){
+      // 高楼层优先，同层按宿舍号从小到大
+      var fa = floorOf(a.room), fb = floorOf(b.room);
+      if(fa === null) fa = -1;
+      if(fb === null) fb = -1;
+      if(fa !== fb) return fb - fa;
+      return natCmp(a.room, b.room);
+    });
+    var count = orders.length;
+    var price = priceOf(data.current.batch);
+    document.getElementById('trip-count').textContent = count;
+    document.getElementById('trip-money').textContent = money(count * price);
+
+    if(!count){
+      listEl.innerHTML = '<div class="empty-mini">还没有录宿舍号，加一单就开始排序</div>';
+    }else{
+      // 按楼层分组，楼层已从高到低排列
+      var groups = [];
+      orders.forEach(function(o){
+        var f = floorOf(o.room);
+        var key = f === null ? -1 : f;
+        var last = groups[groups.length - 1];
+        if(!last || last.floor !== key) groups.push({floor: key, items: []});
+        groups[groups.length - 1].items.push(o);
+      });
+
+      var html = groups.map(function(g){
+        var chips = g.items.map(function(o){
+          return '<div class="room-chip' + (o.done ? ' is-done' : '') + '" data-id="' + esc(o.id) + '">'
+            + '<span class="num">' + esc(o.room) + '</span>'
+            + (o.note ? '<span class="sub">' + esc(o.note) + '</span>' : '')
+            + '<button type="button" class="rm" data-act="del">✕</button>'
+            + '</div>';
+        }).join('');
+        return '<div class="floor-sep"><span class="fl">'
+          + (g.floor === -1 ? '其他' : g.floor + ' 楼') + '</span>'
+          + '<span class="ln"></span><span class="fc">' + g.items.length + ' 单</span></div>'
+          + '<div class="room-grid">' + chips + '</div>';
+      }).join('');
+      listEl.innerHTML = html;
+    }
+
+    var buildings = {};
+    data.trips.forEach(function(t){ if(!isSubsidy(t)) buildings[t.building] = 1; });
+    if(data.current.building) buildings[data.current.building] = 1;
+    var dl = document.getElementById('bldg-list');
+    dl.innerHTML = Object.keys(buildings).sort(natCmp).map(function(b){
+      return '<option value="' + esc(b) + '">';
+    }).join('');
+  }
+
+  /* ---------- 渲染：统计 ---------- */
+  function isSubsidy(x){ return x.type === 'subsidy'; }
+  function renderStats(){
+    var today = todayKey();
+    var t = data.trips.filter(function(x){ return dayKey(x.ts) === today; });
+    var delivery = t.filter(function(x){ return !isSubsidy(x); });
+    var subToday = t.filter(isSubsidy).reduce(function(s, x){ return s + x.amount; }, 0);
+    var todayMoney = t.reduce(function(s, x){ return s + x.amount; }, 0);
+    var todayOrders = delivery.reduce(function(s, x){ return s + x.count; }, 0);
+    var allMoney = data.trips.reduce(function(s, x){ return s + x.amount; }, 0);
+
+    document.getElementById('hd-today').textContent = money(todayMoney);
+    document.getElementById('st-today').textContent = money(todayMoney);
+    document.getElementById('st-orders').textContent = todayOrders;
+    document.getElementById('st-trips').textContent = delivery.length;
+    document.getElementById('st-all').textContent = money(allMoney);
+
+    var byBatch = {};
+    delivery.forEach(function(x){ byBatch[x.batch] = byBatch[x.batch] || {n:0, m:0}; byBatch[x.batch].n += x.count; byBatch[x.batch].m += x.amount; });
+    var parts = BATCHES.filter(function(b){ return byBatch[b.id]; }).map(function(b){
+      return '<span class="bs">' + b.name + ' <b>' + byBatch[b.id].n + '</b>单 ' + money(byBatch[b.id].m) + '</span>';
+    });
+    if(subToday > 0){
+      parts.push('<span class="bs" style="background:#e9f4ee;color:#17835d">餐补 <b>' + money(subToday) + '</b></span>');
+    }
+    document.getElementById('batch-sum').innerHTML = parts.length
+      ? parts.join('')
+      : '<span class="bs">今天还没有完成的趟</span>';
+  }
+
+  /* ---------- 渲染：历史 ---------- */
+  function renderHistory(){
+    var host = document.getElementById('history');
+    if(!data.trips.length){
+      host.innerHTML = '<div class="empty"><span class="ico">📋</span>还没有配送记录<br>完成第一趟后会自动记在这里</div>';
+      return;
+    }
+    var groups = {};
+    data.trips.forEach(function(t){
+      var k = dayKey(t.ts);
+      groups[k] = groups[k] || [];
+      groups[k].push(t);
+    });
+    var keys = Object.keys(groups).sort(function(a, b){ return a < b ? 1 : -1; });
+    var weekday = ['周日','周一','周二','周三','周四','周五','周六'];
+    var html = '<div class="card-hd" style="margin:2px 2px 8px"><span class="t">配送记录</span><span class="h">每趟一行</span></div>';
+
+    keys.forEach(function(k){
+      var list = groups[k].sort(function(a, b){ return b.ts - a.ts; });
+      var sum = list.reduce(function(s, x){ return s + x.amount; }, 0);
+      var d = new Date(list[0].ts);
+      var label = (d.getMonth() + 1) + '月' + d.getDate() + '日';
+      var wd = weekday[d.getDay()];
+      html += '<div class="date-grp"><div class="date-hd">'
+        + '<span class="d">' + label + '<span>' + wd + (k === todayKey() ? ' · 今天' : '') + '</span></span>'
+        + '<span class="sum">' + sum + ' 元 · ' + list.filter(function(x){ return !isSubsidy(x); }).length + ' 趟</span></div>';
+      list.forEach(function(x){
+        var d2 = new Date(x.ts);
+        if(isSubsidy(x)){
+          html += '<div class="trip-item is-subsidy" data-trip="' + esc(x.id) + '">'
+            + '<span class="tag subsidy">餐补 ' + pad(d2.getHours()) + ':' + pad(d2.getMinutes()) + '</span>'
+            + '<span class="b">' + esc(x.note || '餐补') + '</span>'
+            + '<span class="calc">补贴</span>'
+            + '<span class="amt">+' + money(x.amount) + '</span>'
+            + '<button type="button" class="x" data-del-trip="' + esc(x.id) + '">✕</button>'
+            + '</div>';
+          return;
+        }
+        html += '<div class="trip-item" data-trip="' + esc(x.id) + '">'
+          + '<span class="tag ' + x.batch + '">' + batchName(x.batch) + ' ' + pad(d2.getHours()) + ':' + pad(d2.getMinutes()) + '</span>'
+          + '<span class="b">' + esc(x.building) + '</span>'
+          + '<span class="calc">' + x.count + '单 × ' + x.price.toFixed(1) + '</span>'
+          + '<span class="amt">' + money(x.amount) + '</span>'
+          + '<button type="button" class="x" data-del-trip="' + esc(x.id) + '">✕</button>'
+          + '</div>';
+      });
+      html += '</div>';
+    });
+    host.innerHTML = html;
+  }
+
+  /* ---------- 渲染：每趟宿舍号复制 ---------- */
+  function groupRooms(rooms){
+    var map = {}, order = [];
+    rooms.forEach(function(r){
+      var f = floorOf(r);
+      var key = f === null ? -1 : f;
+      if(!map[key]){ map[key] = []; order.push(key); }
+      map[key].push(r);
+    });
+    order.sort(function(a, b){ return b - a; });
+    return order.map(function(k){
+      return { floor: k, rooms: map[k].slice().sort(natCmp) };
+    });
+  }
+  function tripRooms(t){
+    if(t.rooms && t.rooms.length) return t.rooms;
+    return [];
+  }
+  function tripCopyText(t){
+    var rooms = tripRooms(t);
+    var lines = [t.building + ' · ' + batchName(t.batch)];
+    if(!rooms.length){
+      lines.push('（这趟没有宿舍号记录）');
+    }else{
+      groupRooms(rooms).forEach(function(g){
+        lines.push((g.floor === -1 ? '其他' : g.floor + '楼') + '：' + g.rooms.join('、'));
+      });
+    }
+    return lines.join('\n');
+  }
+  function renderCopies(){
+    var card = document.getElementById('copy-card');
+    var host = document.getElementById('trip-copy-list');
+    var trips = data.trips.filter(function(x){ return !isSubsidy(x); });
+    if(!trips.length){ card.style.display = 'none'; return; }
+    card.style.display = '';
+    trips.sort(function(a, b){ return b.ts - a.ts; });
+    host.innerHTML = trips.map(function(t){
+      var d = new Date(t.ts);
+      var when = (d.getMonth() + 1) + '月' + d.getDate() + '日 '
+        + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      var rooms = tripRooms(t);
+      var preview = rooms.length
+        ? rooms.slice().sort(natCmp).join('、')
+        : '无宿舍号记录';
+      return '<div class="copy-row">'
+        + '<span class="info">'
+        + '<span class="ct">' + esc(t.building) + ' · ' + batchName(t.batch) + ' · ' + t.count + ' 单</span>'
+        + '<span class="cd">' + when + ' ｜ ' + esc(preview) + '</span>'
+        + '</span>'
+        + '<button type="button" class="btn btn-line cbtn" data-copy-trip="' + esc(t.id) + '">复制</button>'
+        + '</div>';
+    }).join('');
+  }
+
+  function renderAll(){
+    renderBatches();
+    renderTrip();
+    renderStats();
+    renderHistory();
+    renderCopies();
+  }
+
+  /* ---------- 交互：批次 ---------- */
+  document.getElementById('batches').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-batch]');
+    if(!btn) return;
+    data.current.batch = btn.getAttribute('data-batch');
+    save(); renderAll();
+  });
+
+  /* ---------- 交互：添加 / 删除 ---------- */
+  function addOrder(){
+    var room = document.getElementById('room').value.trim();
+    var note = document.getElementById('note').value.trim();
+    if(!data.current.building.trim()){
+      toast('先在左边填一下楼栋');
+      document.getElementById('bldg').focus();
+      return;
+    }
+    if(!room){ toast('宿舍号不能为空'); document.getElementById('room').focus(); return; }
+    data.current.orders.push({
+      id: 'r' + Date.now() + Math.floor(Math.random() * 1000),
+      room: room, note: note, done: false
+    });
+    document.getElementById('room').value = '';
+    document.getElementById('note').value = '';
+    document.getElementById('room').focus();
+    save(); renderAll();
+  }
+  document.getElementById('btn-add').addEventListener('click', addOrder);
+  document.getElementById('room').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); addOrder(); }
+  });
+  document.getElementById('note').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); addOrder(); }
+  });
+  document.getElementById('bldg').addEventListener('input', function(){
+    data.current.building = this.value;
+    save();
+  });
+
+  document.getElementById('trip-list').addEventListener('click', function(e){
+    var chip = e.target.closest('.room-chip');
+    if(!chip) return;
+    var id = chip.getAttribute('data-id');
+    if(e.target.getAttribute('data-act') === 'del'){
+      data.current.orders = data.current.orders.filter(function(o){ return o.id !== id; });
+      save(); renderAll();
+      return;
+    }
+    // 点宿舍号 = 切换「已送」
+    data.current.orders.forEach(function(o){ if(o.id === id) o.done = !o.done; });
+    save(); renderAll();
+  });
+
+  /* ---------- 交互：完成本趟 ---------- */
+  document.getElementById('btn-finish').addEventListener('click', function(){
+    var bldg = document.getElementById('bldg').value.trim();
+    var orders = data.current.orders;
+    if(!bldg){ toast('请填楼栋'); document.getElementById('bldg').focus(); return; }
+    if(!orders.length){ toast('这一趟还没有订单'); return; }
+    if(!data.current.batch){ toast('请选择配送批次'); return; }
+
+    var price = priceOf(data.current.batch);
+    var amount = Math.round(orders.length * price * 100) / 100;
+    var trip = {
+      id: 't' + Date.now(),
+      ts: Date.now(),
+      batch: data.current.batch,
+      building: bldg,
+      count: orders.length,
+      price: price,
+      amount: amount,
+      rooms: orders.map(function(o){ return o.room; })
+    };
+    data.trips.push(trip);
+    data.current.orders = [];
+    document.getElementById('note').value = '';
+    document.getElementById('room').value = '';
+    save(); renderAll();
+    toast('记好了：' + bldg + ' ' + trip.count + ' 单 ' + money(amount));
+  });
+
+  document.getElementById('btn-clear-trip').addEventListener('click', function(){
+    if(!data.current.orders.length){ toast('清单本来就是空的'); return; }
+    if(!confirm('清空本趟已录的 ' + data.current.orders.length + ' 条宿舍号？')) return;
+    data.current.orders = [];
+    save(); renderAll();
+    toast('本趟已清空');
+  });
+
+  /* ---------- 交互：删除历史 ---------- */
+  document.getElementById('history').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-del-trip]');
+    if(!btn) return;
+    var id = btn.getAttribute('data-del-trip');
+    var t = data.trips.filter(function(x){ return x.id === id; })[0];
+    if(!t) return;
+    var label = isSubsidy(t)
+      ? ('餐补 ' + money(t.amount))
+      : (t.building + ' ' + t.count + ' 单 ' + money(t.amount));
+    if(!confirm('删除这条记录？' + label)) return;
+    data.trips = data.trips.filter(function(x){ return x.id !== id; });
+    save(); renderAll();
+    toast('已删除');
+  });
+
+  /* ---------- 交互：复制某一趟的宿舍号 ---------- */
+  document.getElementById('trip-copy-list').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-copy-trip]');
+    if(!btn) return;
+    var id = btn.getAttribute('data-copy-trip');
+    var t = data.trips.filter(function(x){ return x.id === id; })[0];
+    if(!t) return;
+    copyText(tripCopyText(t));
+  });
+  // 一键复制全部趟
+  document.getElementById('btn-copy-all').addEventListener('click', function(){
+    var trips = data.trips.filter(function(x){ return !isSubsidy(x); })
+      .sort(function(a, b){ return b.ts - a.ts; });
+    if(!trips.length){ toast('还没有完成的趟'); return; }
+    copyText(trips.map(tripCopyText).join('\n\n'));
+  });
+
+  /* ---------- 单价设置 ---------- */
+  function fillPrices(){
+    BATCHES.forEach(function(b){
+      document.getElementById('p-' + b.id).value = data.prices[b.id];
+    });
+  }
+  document.getElementById('btn-save-price').addEventListener('click', function(){
+    BATCHES.forEach(function(b){
+      var v = parseFloat(document.getElementById('p-' + b.id).value);
+      data.prices[b.id] = (isFinite(v) && v >= 0) ? Math.round(v * 100) / 100 : b.def;
+    });
+    save(); renderAll();
+    toast('单价已更新');
+  });
+
+  /* ---------- 餐补 ---------- */
+  var subsidyBox = document.getElementById('subsidy-box');
+  function resetSubsidy(){
+    subsidyBox.classList.remove('on');
+    document.getElementById('sb-amount').value = '';
+    document.getElementById('sb-note').value = '';
+  }
+  document.getElementById('btn-subsidy').addEventListener('click', function(){
+    subsidyBox.classList.toggle('on');
+    if(subsidyBox.classList.contains('on')){
+      setTimeout(function(){ document.getElementById('sb-amount').focus(); }, 30);
+    }
+  });
+  document.getElementById('btn-sb-cancel').addEventListener('click', resetSubsidy);
+  document.getElementById('btn-sb-save').addEventListener('click', function(){
+    var v = parseFloat(document.getElementById('sb-amount').value);
+    if(!isFinite(v) || v <= 0){ toast('餐补金额要大于 0'); return; }
+    var note = document.getElementById('sb-note').value.trim();
+    data.trips.push({
+      id: 's' + Date.now(),
+      ts: Date.now(),
+      type: 'subsidy',
+      amount: Math.round(v * 100) / 100,
+      note: note
+    });
+    resetSubsidy();
+    save(); renderAll();
+    var today = todayKey();
+    var total = data.trips.filter(function(x){ return dayKey(x.ts) === today; })
+      .reduce(function(s, x){ return s + x.amount; }, 0);
+    toast('已加餐补 ' + money(v) + '，今日收入 ' + money(total));
+  });
+  document.getElementById('sb-amount').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); document.getElementById('btn-sb-save').click(); }
+  });
+
+  /* ---------- 复制今日小结 ---------- */
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast('已复制，可直接粘到备忘录'); })
+        .catch(function(){ fallback(text); });
+    }else{ fallback(text); }
+  }
+  function fallback(text){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('已复制'); }catch(e){ toast('复制失败'); }
+    document.body.removeChild(ta);
+  }
+  document.getElementById('btn-copy').addEventListener('click', function(){
+    var today = todayKey();
+    var t = data.trips.filter(function(x){ return dayKey(x.ts) === today; });
+    if(!t.length){ toast('今天还没有记录'); return; }
+    var delivery = t.filter(function(x){ return !isSubsidy(x); });
+    var d = new Date();
+    var lines = [(d.getMonth() + 1) + '月' + d.getDate() + '日 配送小结'];
+    BATCHES.forEach(function(b){
+      var arr = delivery.filter(function(x){ return x.batch === b.id; });
+      if(!arr.length) return;
+      var orders = arr.reduce(function(s, x){ return s + x.count; }, 0);
+      var moneyV = arr.reduce(function(s, x){ return s + x.amount; }, 0);
+      lines.push(b.name + '：' + orders + ' 单 × ' + priceOf(b.id).toFixed(1) + ' = ' + money(moneyV).replace('¥', '') + ' 元（' + arr.length + ' 趟）');
+    });
+    var sub = t.filter(isSubsidy).reduce(function(s, x){ return s + x.amount; }, 0);
+    if(sub > 0){
+      lines.push('餐补：+' + money(sub).replace('¥', '') + ' 元');
+    }
+    var totalOrders = delivery.reduce(function(s, x){ return s + x.count; }, 0);
+    var totalMoney = t.reduce(function(s, x){ return s + x.amount; }, 0);
+    lines.push('合计：' + totalOrders + ' 单，' + money(totalMoney).replace('¥', '') + ' 元');
+    copyText(lines.join('\n'));
+  });
+
+  /* ---------- 导出 CSV ---------- */
+  document.getElementById('btn-export').addEventListener('click', function(){
+    if(!data.trips.length){ toast('还没有记录可导出'); return; }
+    var rows = [['日期','完成时间','类型','批次','楼栋/说明','单数','单价(元)','金额(元)']];
+    data.trips.slice().sort(function(a, b){ return a.ts - b.ts; }).forEach(function(t){
+      var d = new Date(t.ts);
+      var tm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+      if(isSubsidy(t)){
+        rows.push([dayKey(t.ts), tm, '餐补', '餐补', t.note || '', 0, '0.00', t.amount.toFixed(2)]);
+      }else{
+        rows.push([dayKey(t.ts), tm, '配送', batchName(t.batch), t.building, t.count, t.price.toFixed(2), t.amount.toFixed(2)]);
+      }
+    });
+    var csv = '\ufeff' + rows.map(function(r){
+      return r.map(function(c){
+        var s = String(c == null ? '' : c);
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }).join(',');
+    }).join('\r\n');
+    var blob = new Blob([csv], {type: 'text/csv;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    var d = new Date();
+    a.href = url;
+    a.download = '配送记录_' + dayKey(Date.now()) + '.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1200);
+    toast('已导出，Excel 可直接打开');
+  });
+
+  /* ---------- 安装到桌面 ---------- */
+  var installBox = document.getElementById('install-box');
+  var installBtn = document.getElementById('btn-install');
+  var deferredPrompt = null;
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var isStandalone = (window.navigator.standalone === true) ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+
+  // 已经是桌面图标打开，就不再提示
+  if(isStandalone){ installBox.style.display = 'none'; }
+
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.textContent = '立即安装';
+  });
+  installBtn.addEventListener('click', function(){
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(r){
+        if(r && r.outcome === 'accepted') toast('已添加，回桌面点图标即可');
+        deferredPrompt = null;
+        installBtn.textContent = '添加桌面';
+      });
+      return;
+    }
+    // 应用内浏览器一般没有安装入口，把链接复制出来，让用户用系统浏览器打开
+    var url = location.href;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){
+        toast('链接已复制，用手机浏览器打开后再「添加到主屏幕」');
+      }).catch(function(){ toast('用手机浏览器打开本页，菜单里选「添加到主屏幕」'); });
+    }else{
+      toast('用手机浏览器打开本页，菜单里选「添加到主屏幕」');
+    }
+  });
+  window.addEventListener('appinstalled', function(){
+    installBox.style.display = 'none';
+  });
+
+  /* ---------- 启动 ---------- */
+  load();
+  if(!data.current.batch) data.current.batch = guessBatch();
+  document.getElementById('bldg').value = data.current.building || '';
+  fillPrices();
+  renderAll();
+
+  // 每分钟刷新统计，跨天时自动归零
+  setInterval(renderStats, 60000);
+})();
+</script>
+<script>
+// 注册离线缓存：装到桌面后断网也能打开
+if('serviceWorker' in navigator && location.protocol === 'https:'){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
